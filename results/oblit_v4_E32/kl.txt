@@ -1,0 +1,1 @@
+{"positions": 10089, "top1_agree": 0.9311, "mean_kl": 0.04861, "p99_kl": 0.5628, "max_kl": 2.026}
