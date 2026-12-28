@@ -19,6 +19,10 @@ License, Version 2.0. The patches contain short excerpts of that code as diff co
 vLLM source files are included here; the install script clones the fork from its own repository.
 The changes these patches make are listed in patches/README.md.
 
+The files in scripts/sparkcu/ launch spark.cu (https://github.com/andginja/spark.cu, MIT License)
+with its EAGLE-3 drafter (https://huggingface.co/andginja/Mistral-5-Nano-95B-A7B-EAGLE3-3Tap) by
+André Ginja. Neither the engine nor the drafter is included here; install.sh clones and fetches them.
+
 This repository contains no model weights. Mistral 5 Nano is released by Mistral under the
 Mistral 5 Ecosystem Open-Weight License, which governs any use of the weights; see MODEL_LICENSE.md.
 
@@ -27,5 +31,5 @@ Unofficial community work. Not affiliated with or endorsed by Mistral AI, NVIDIA
 
 Modifications in this derivative repository:
 - Default checkpoint path points to 0xSero/NemoChonk-Nano-95B-A7B-Preview-Obliterated (Obliterated v4).
-- Default serving envelope tuned for multi-profile Hermes workloads: PORT=8888, MAXSEQS=32, MAXLEN=262144, GMU=0.75, VARIANT=E32, MTP=1, MTP_TOKENS=3.
-- Added Hermes configuration guide, Obliterated v4 validation summary, and attribution in README.md and CREDITS.md.
+- Added Hermes 32-slot defaults for spark.cu + EAGLE-3 (PORT=8888, MAXBATCH=32, BATCH_MTP=32, KV=5242880, --no-think-guard) and vLLM E32 (PORT=8888, MAXSEQS=32, MAXLEN=262144, GMU=0.75, MTP=3).
+- Added curl fallback in scripts/sparkcu/install.sh, Hermes configuration guide, Obliterated v4 validation summary, and attribution in README.md and CREDITS.md.
