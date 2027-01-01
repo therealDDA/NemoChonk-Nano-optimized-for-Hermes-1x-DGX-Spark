@@ -5,7 +5,7 @@
 #   MODEL_DIR  HOST=0.0.0.0  PORT=8888  NAME=nemochonk-nano
 #   KV=5242880 (5.24M FP8 KV tokens: 20x 256K chats; raise to 6291456 for 6x 1M chats)
 #   MAXBATCH=32  BATCH_MTP=32  PROFILE=v10-crown|v10-lossless
-#   CHUNK=16384  GUARD_MIN=10 (GiB)  THINK_GUARD=0 (default: --no-think-guard)  EXTRA="more engine flags"
+#   CHUNK=16384  GUARD_MIN=10 (GiB)  THINK_GUARD=1 (default: on; set 0 for --no-think-guard)  EXTRA="more engine flags"
 # There is no login on the port. Keep it on a network you trust.
 set -uo pipefail
 R=${SPARKCU_HOME:-$HOME/sparkcu}; BIN=$R/src/build/spark-cu; HERE=$(cd "$(dirname "$0")" && pwd)
@@ -16,7 +16,7 @@ MODEL_DIR=${MODEL_DIR:-$HOME/models/NemoChonk-Nano-95B-A7B-Obliterated}; HOST=${
 a=$(awk '/^MemAvailable/{print int($2/1048576)}' /proc/meminfo); [ "$a" -ge 85 ] || { echo "only $a GiB available, need 85+. Is another model running?"; exit 1; }
 LOG=$R/logs/server_$(date -u +%Y%m%d_%H%M%S).log; ln -sfn "$LOG" "$R/logs/server_latest.log"
 TG_FLAG=()
-[ "${THINK_GUARD:-0}" = "0" ] && TG_FLAG=(--no-think-guard)
+[ "${THINK_GUARD:-1}" = "0" ] && TG_FLAG=(--no-think-guard)
 # --w1-bitplane-inplace keeps one copy of the expert weights and saves about 21 GiB.
 SPARK_PREFILL_CHUNK=${CHUNK:-16384} setsid nohup choom -n 900 -- "$BIN" --model "$MODEL_DIR" --serve --host "$HOST" --port "$PORT" \
   --served-model-name "${NAME:-nemochonk-nano}" --max-batch "${MAXBATCH:-32}" --max-seq 1048576 --kv-tokens "${KV:-5242880}" \

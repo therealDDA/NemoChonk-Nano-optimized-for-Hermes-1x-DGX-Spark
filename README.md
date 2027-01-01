@@ -20,7 +20,7 @@ This repository is a derivative recipe built on [tonyd2wild/Mistral5-NemoChonk-N
 | **Loaded Weights / Free RAM** | `54.50 GiB` GPU (`56 GiB` free at idle; `27 GiB` free at 100% KV) | `54.88 GiB` GPU (`20–24 GiB` free) |
 | **APIs** | OpenAI `/v1/chat/completions` + Anthropic `/v1/messages` | OpenAI `/v1/chat/completions` |
 | **Vision** | Native FP8 Pixtral (base64 images) | Pixtral (`TORCH_SDPA`) |
-| **Trade-offs** | Default `max_tokens=4096` if omitted; `tool_choice`/`json_schema` prompted rather than grammar-enforced; `--no-think-guard` enabled by default | Slower C=1 & prefill, but strict vLLM `tool_choice` & `json_schema` enforcement and unlimited default `max_tokens` |
+| **Trade-offs** | Default `max_tokens=4096` if omitted (pass `extra_body.max_tokens` for long Hermes compression summaries); `tool_choice`/`json_schema` prompted rather than grammar-enforced; `THINK_GUARD=1` enabled by default | Slower C=1 & prefill, but strict vLLM `tool_choice` & `json_schema` enforcement and unlimited default `max_tokens` |
 
 Both engines share the exact same checkpoint folder (`$HOME/models/NemoChonk-Nano-95B-A7B-Obliterated`) and never overwrite each other — switching takes ~10 seconds.
 
@@ -52,7 +52,7 @@ cd NemoChonk-Nano-optimized-for-Hermes-1x-DGX-Spark
 
 # Start on :8888 with Hermes 32-slot defaults:
 # MODEL_DIR=~/models/NemoChonk-Nano-95B-A7B-Obliterated, MAXBATCH=32, BATCH_MTP=32,
-# KV=5242880 (5.24M tokens), PROFILE=v10-crown, --no-think-guard, GUARD_MIN=10
+# KV=5242880 (5.24M tokens), PROFILE=v10-crown, THINK_GUARD=1, GUARD_MIN=10
 ./scripts/sparkcu/start.sh
 
 # Optional: strict k=10 routing preset (v10-lossless)
@@ -101,7 +101,7 @@ curl -s http://127.0.0.1:8888/v1/chat/completions \
 
 ## Verified Spark Measurements (`0xSero` Obliterated v4)
 
-### `spark.cu` + EAGLE-3 (`MAXBATCH=32`, `KV=5242880`, `v10-crown`, `--no-think-guard`)
+### `spark.cu` + EAGLE-3 (`MAXBATCH=32`, `KV=5242880`, `v10-crown`, `THINK_GUARD=1`)
 
 - **Boot:** Loaded in `41.34 s` (`54.50 GiB` GPU, `1.67 GiB` FP8 Pixtral vision, 32-slot CUDA graphs pre-warmed in `1,085 ms`).
 - **End-to-end relay probe (`hermes-mini:18001`):** **`128.5 tok/s`** (`312` tokens in `2.43 s`, `finish_reason: stop`, both `reasoning` and `reasoning_content` populated).
@@ -141,8 +141,8 @@ custom_providers:
 
 ### Client Notes (Tekken v15)
 
-- **`reasoning_effort` values:** Tekken v15 accepts `low`, `high`, or `max`. On vLLM, sending `reasoning_effort: "none"` or `chat_template_kwargs` returns HTTP `400`.
-- **On `spark.cu`:** Images must be sent as base64 (Hermes does this by default). Pass explicit `max_tokens` for very long outputs (>4,096 tokens).
+- **`reasoning_effort` values:** Tekken v15 accepts `low`, `high`, or `max`. On vLLM, sending `reasoning_effort: "none"` or `chat_template_kwargs` returns HTTP `400`. On `spark.cu` with `THINK_GUARD=1` (default), `reasoning_effort: "none"` cleanly suppresses reasoning (`0` thinking tokens) and `"low"` caps thinking to `min(1536, 0.75 * max_tokens)`. Do **not** run `--no-think-guard` with Hermes — it disables the reasoning budget and causes Hermes compression calls to burn the entire output cap in `reasoning_content` with empty `content`.
+- **On `spark.cu`:** Images must be sent as base64 (Hermes does this by default). Because `spark.cu` defaults to `max_tokens=4096` when omitted and Hermes intentionally omits `max_tokens` on context compression, add `reasoning_effort: none` and `extra_body: { max_tokens: 16384 }` under `auxiliary.compression` in your Hermes `config.yaml` so large-session summaries never hit `finish_reason: length`.
 
 ## License
 

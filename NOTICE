@@ -31,5 +31,5 @@ Unofficial community work. Not affiliated with or endorsed by Mistral AI, NVIDIA
 
 Modifications in this derivative repository:
 - Default checkpoint path points to 0xSero/NemoChonk-Nano-95B-A7B-Preview-Obliterated (Obliterated v4).
-- Added Hermes 32-slot defaults for spark.cu + EAGLE-3 (PORT=8888, MAXBATCH=32, BATCH_MTP=32, KV=5242880, --no-think-guard) and vLLM E32 (PORT=8888, MAXSEQS=32, MAXLEN=262144, GMU=0.75, MTP=3).
+- Added Hermes 32-slot defaults for spark.cu + EAGLE-3 (PORT=8888, MAXBATCH=32, BATCH_MTP=32, KV=5242880, THINK_GUARD=1) and vLLM E32 (PORT=8888, MAXSEQS=32, MAXLEN=262144, GMU=0.75, MTP=3).
 - Added curl fallback in scripts/sparkcu/install.sh, Hermes configuration guide, Obliterated v4 validation summary, and attribution in README.md and CREDITS.md.

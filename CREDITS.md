@@ -7,4 +7,4 @@ This repository is a Hermes-tuned single-Spark derivative recipe built on top of
 - **0xSero** — [`0xSero/NemoChonk-Nano-95B-A7B-Preview-Obliterated`](https://huggingface.co/0xSero/NemoChonk-Nano-95B-A7B-Preview-Obliterated) (Obliterated v4 checkpoint).
 - **Mistral AI & NVIDIA** — `NemoChonk-Nano-95B-A7B-Preview`, Tekken v15 tokenizer, and the [`Mistral5-NemoChonk-Preview`](https://github.com/mistral/Mistral5-NemoChonk-Preview) vLLM fork (`16916ca8`).
 - **vLLM** and **FlashInfer** contributors — Core serving engine, paged attention, and SM12x kernel infrastructure.
-- **therealDDA** — Multi-profile Hermes 32-slot defaults for both `spark.cu + EAGLE-3` (`MAXBATCH=32`, `BATCH_MTP=32`, `KV=5242880`, `--no-think-guard`, `PORT=8888`) and vLLM `E32` (`MAXSEQS=32`, `MAXLEN=262144`, `PORT=8888`), Obliterated v4 validation on DGX Spark GB10, and Hermes integration guide.
+- **therealDDA** — Multi-profile Hermes 32-slot defaults for both `spark.cu + EAGLE-3` (`MAXBATCH=32`, `BATCH_MTP=32`, `KV=5242880`, `THINK_GUARD=1`, `PORT=8888`) and vLLM `E32` (`MAXSEQS=32`, `MAXLEN=262144`, `PORT=8888`), Obliterated v4 validation on DGX Spark GB10, and Hermes integration guide.
